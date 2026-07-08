@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>学生成绩查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+        }
+
+        .qr-section {
+            width: 400px;
+            padding: 40px 30px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            text-align: center;
+            color: #fff;
+            -webkit-flex-shrink: 0;
+            flex-shrink: 0;
+        }
+
+        .qr-section h2 {
+            font-size: 22px;
+            font-weight: normal;
+            margin-bottom: 8px;
+        }
+
+        .qr-section p {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-bottom: 24px;
+        }
+
+        .qr-code-wrapper {
+            background: #fff;
+            padding: 16px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+        }
+
+        .qr-code img,
+        .qr-code canvas {
+            width: 200px;
+            height: 200px;
+            display: block;
+        }
+
+        .qr-hint {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+            padding: 50px 40px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            font-size: 28px;
+            color: #1a1a2e;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .form-header .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .form-header .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #1a1a2e;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            background: #f9fafb;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: #1a1a2e;
+            font-size: 15px;
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+        }
+
+        .form-group input::-webkit-input-placeholder {
+            color: #9ca3af;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn-login:active {
+            opacity: 0.9;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #fef2f2;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .selection-page {
+            width: 100%;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .welcome-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .student-name {
+            font-size: 32px;
+            color: #1a1a2e;
+            font-weight: normal;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .report-cards {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .report-card {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 20px;
+            border-radius: 16px;
+            text-decoration: none;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .report-card-score {
+            background: #eef0ff;
+            border: 2px solid #d6daff;
+        }
+
+        .report-card-math {
+            background: #fdf2f8;
+            border: 2px solid #fbcfe8;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            width: 56px;
+            height: 56px;
+            line-height: 56px;
+            text-align: center;
+            background: #fff;
+            border-radius: 14px;
+            margin-right: 16px;
+            -webkit-flex-shrink: 0;
+            flex-shrink: 0;
+        }
+
+        .card-content {
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+        }
+
+        .card-content h3 {
+            color: #1a1a2e;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .card-content p {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .card-arrow {
+            font-size: 20px;
+            color: #9ca3af;
+            margin-left: 12px;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 2px solid #e5e7eb;
+            color: #6b7280;
+            padding: 12px 30px;
+            font-size: 14px;
+            font-family: inherit;
+            border-radius: 10px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                -webkit-box-orient: vertical;
+                -webkit-flex-direction: column;
+                flex-direction: column;
+            }
+
+            .qr-section {
+                width: 100%;
+                padding: 30px 20px;
+            }
+
+            .qr-code, .qr-code img, .qr-code canvas {
+                width: 180px;
+                height: 180px;
+            }
+
+            .form-section {
+                padding: 30px 24px;
+            }
+
+            .form-header h1 {
+                font-size: 22px;
+            }
+
+            .selection-page {
+                padding: 30px 24px;
+            }
+
+            .student-name {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <div class="qr-section">
+            <h2>扫码访问</h2>
+            <p>移动端快速查询成绩</p>
+            <div class="qr-code-wrapper">
+                <div class="qr-code" id="qrcode"></div>
+            </div>
+            <div class="qr-hint">使用微信或其他扫码工具<br>扫描上方二维码</div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-header">
+                <h1>学业质量检测</h1>
+                <p class="subtitle">
+                    <span class="badge">四年级</span>
+                    2025-2026学年度 第二学期
+                </p>
+            </div>
+
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label>学校名称</label>
+                    <input type="text" id="schoolName" placeholder="请输入学校名称" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>学生姓名</label>
+                    <input type="text" id="studentName" placeholder="请输入学生姓名" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>学生考号</label>
+                    <input type="text" id="examNumber" placeholder="请输入学生考号" autocomplete="off">
+                    <p class="error-msg" id="errorMsg">请输入正确的学生信息</p>
+                </div>
+
+                <button type="submit" class="btn-login">查询成绩报告</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        var students = [
+            { name: '唐霜月', examNumber: '37769368' },
+            { name: '周天淞', examNumber: '27900440' },
+            { name: '巫宇煌', examNumber: '37757979' },
+            { name: '魏可馨', examNumber: '27900450' },
+            { name: '莫灏宇', examNumber: '27900442' },
+            { name: '张晋逍', examNumber: '27900435' },
+            { name: '严诺', examNumber: '27900444' },
+            { name: '张宇辰', examNumber: '27900441' },
+            { name: '严澜樱', examNumber: '27900457' },
+            { name: '魏浚钊', examNumber: '48746284' },
+            { name: '方锦滨', examNumber: '48780562' },
+            { name: '白时瑀', examNumber: '48796364' },
+            { name: '李想', examNumber: '27900449' },
+            { name: '江佳莹', examNumber: '27900448' },
+            { name: '罗邦宁', examNumber: '27900445' },
+            { name: '周术', examNumber: '37761092' },
+            { name: '邵熙哲', examNumber: '33657361' },
+            { name: '黄振庭', examNumber: '27900446' },
+            { name: '潘晨曦', examNumber: '37754639' },
+            { name: '谭宇轩', examNumber: '27900452' },
+            { name: '佘梓萌', examNumber: '37754638' },
+            { name: '姜俊杰', examNumber: '27900458' },
+            { name: '吴子豪', examNumber: '27900454' },
+            { name: '陈伟涵', examNumber: '27900436' },
+            { name: '蔡璟沛', examNumber: '27900443' },
+            { name: '崔启圣', examNumber: '27900438' },
+            { name: '张雅涵', examNumber: '27900439' },
+            { name: '王轩', examNumber: '27900434' }
+        ];
+
+        var reportBasePath = './学生报告';
+        var mathReportBasePath = './数学试卷分析报告';
+
+        function getQrUrl() {
+            var host = window.location.hostname;
+            var port = window.location.port;
+            if (host === 'localhost' || host === '127.0.0.1') {
+                host = '192.168.1.189';
+            }
+            return window.location.protocol + '//' + host + (port ? ':' + port : '') + window.location.pathname;
+        }
+
+        function initQRCode() {
+            var qrEl = document.getElementById('qrcode');
+            if (!qrEl) return;
+            if (typeof QRCode === 'undefined') {
+                qrEl.innerHTML = '<div style="padding:80px 0;text-align:center;font-size:14px;color:#666;">二维码加载中...</div>';
+                return;
+            }
+            try {
+                new QRCode(qrEl, {
+                    text: getQrUrl(),
+                    width: 200,
+                    height: 200,
+                    colorDark: '#1a1a2e',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch(e) {
+                qrEl.innerHTML = '<div style="padding:80px 0;text-align:center;font-size:14px;color:#666;">二维码生成失败</div>';
+            }
+        }
+
+        function showError(msg) {
+            var errEl = document.getElementById('errorMsg');
+            if (errEl) {
+                errEl.textContent = msg;
+                errEl.className = 'error-msg show';
+            }
+        }
+
+        function hideError() {
+            var errEl = document.getElementById('errorMsg');
+            if (errEl) {
+                errEl.className = 'error-msg';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            hideError();
+
+            var schoolName = document.getElementById('schoolName').value.trim();
+            var studentName = document.getElementById('studentName').value.trim();
+            var examNumber = document.getElementById('examNumber').value.trim();
+
+            if (!schoolName || !studentName || !examNumber) {
+                showError('请填写所有字段');
+                return false;
+            }
+
+            var found = null;
+            for (var i = 0; i < students.length; i++) {
+                if (students[i].name === studentName && students[i].examNumber === examNumber) {
+                    found = students[i];
+                    break;
+                }
+            }
+
+            if (found) {
+                showSelection(found.name);
+            } else {
+                showError('学生姓名与考号不匹配，请核实后重试');
+            }
+            return false;
+        }
+
+        function showSelection(studentName) {
+            var container = document.getElementById('mainContainer');
+            if (!container) return;
+
+            var html = '';
+            html += '<div class="selection-page">';
+            html += '<div class="welcome-badge">欢迎您</div>';
+            html += '<h1 class="student-name">' + studentName + ' 同学</h1>';
+            html += '<p class="welcome-subtitle">2025-2026学年度四年级第二学期</p>';
+            html += '<div class="report-cards">';
+            html += '<a class="report-card report-card-score" href="' + reportBasePath + '/期末成绩分析报告_' + studentName + '.html">';
+            html += '<div class="card-icon">📊</div>';
+            html += '<div class="card-content"><h3>期末成绩分析报告</h3><p>查看各科成绩详情、排名与学情分析</p></div>';
+            html += '<div class="card-arrow">→</div>';
+            html += '</a>';
+            html += '<a class="report-card report-card-math" href="' + mathReportBasePath + '/' + studentName + '数学期末试卷分析报告.docx">';
+            html += '<div class="card-icon">📐</div>';
+            html += '<div class="card-content"><h3>数学期末试卷分析报告</h3><p>下载数学试卷详细分析（Word文档）</p></div>';
+            html += '<div class="card-arrow">↓</div>';
+            html += '</a>';
+            html += '</div>';
+            html += '<button class="btn-back" onclick="location.reload()">← 返回登录</button>';
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        var inputs = document.getElementsByTagName('input');
+        for (var i = 0; i < inputs.length; i++) {
+            inputs[i].addEventListener('input', hideError);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                // QR码在 qrcode.min.js 加载完成后生成
+            });
+        }
+    </script>
+    <script src="./qrcode.min.js"></script>
+    <script>
+        function _generateQR() {
+            var qrEl = document.getElementById('qrcode');
+            if (!qrEl) return;
+            if (typeof QRCode === 'undefined') {
+                qrEl.innerHTML = '<div style="padding:80px 0;text-align:center;font-size:14px;color:#666;">二维码加载中...</div>';
+                return;
+            }
+            try {
+                qrEl.innerHTML = '';
+                new QRCode(qrEl, {
+                    text: (function(){
+                        var host = window.location.hostname;
+                        var port = window.location.port;
+                        if (host === 'localhost' || host === '127.0.0.1') {
+                            host = '192.168.1.189';
+                        }
+                        return window.location.protocol + '//' + host + (port ? ':' + port : '') + window.location.pathname;
+                    })(),
+                    width: 200,
+                    height: 200,
+                    colorDark: '#1a1a2e',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch(e) {
+                qrEl.innerHTML = '<div style="padding:80px 0;text-align:center;font-size:14px;color:#666;">二维码生成失败</div>';
+            }
+        }
+
+        if (typeof QRCode !== 'undefined') {
+            _generateQR();
+        } else {
+            var _qrTimer = setInterval(function() {
+                if (typeof QRCode !== 'undefined') {
+                    clearInterval(_qrTimer);
+                    _generateQR();
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
