@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末成绩分析报告 - 周天淞</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+@page{size:A4;margin:12mm 10mm}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#2c3e50;background:#f0f2f5;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:210mm;min-height:297mm;margin:0 auto 20px;background:#fff;padding:22px 28px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.header{text-align:center;padding:20px 0 16px;border-bottom:3px solid #1a73e8;margin-bottom:20px}
+.header h1{font-size:22px;color:#1a1a2e;letter-spacing:1px;margin-bottom:4px}
+.header .sub{font-size:13px;color:#666;letter-spacing:.5px}
+.m-title{display:flex;align-items:center;gap:8px;margin:20px 0 12px;padding:8px 14px;background:linear-gradient(135deg,#1a73e8,#4285f4);border-radius:6px;color:#fff;font-size:15px;font-weight:600}
+.m-title .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:rgba(255,255,255,.25);border-radius:50%;font-size:12px}
+.card-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.score-card{flex:1;min-width:120px;text-align:center;padding:14px 10px;border-radius:8px;color:#fff}
+.score-card .lbl{font-size:11px;opacity:.9}.score-card .val{font-size:24px;font-weight:700;margin:3px 0}.score-card .sub{font-size:10px;opacity:.85}
+.c-blue{background:linear-gradient(135deg,#1565c0,#42a5f5)}.c-green{background:linear-gradient(135deg,#00695c,#26a69a)}.c-orange{background:linear-gradient(135deg,#e65100,#ff9800)}
+.info-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px}
+.info-table td{padding:6px 10px;border:1px solid #e0e0e0}.info-table .lbl{background:#f5f7fa;font-weight:600;width:80px;color:#555}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px}
+.data-table th{background:#1a73e8;color:#fff;padding:7px 8px;text-align:center;font-weight:600;font-size:11px}
+.data-table td{padding:6px 8px;border:1px solid #e0e0e0;text-align:center;font-size:11.5px}
+.data-table tr:nth-child(even){background:#fafbfc}
+.good{color:#2e7d32;font-weight:600}.mid{color:#e65100;font-weight:600}.weak{color:#c62828;font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}.tag-red{background:#ffebee;color:#c62828}.tag-orange{background:#fff3e0;color:#e65100}.tag-green{background:#e8f5e9;color:#2e7d32}.tag-blue{background:#e3f2fd;color:#1565c0}
+.chart-row{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.chart-box{flex:1;min-width:320px;background:#fafbfc;border:1px solid #e8e8e8;border-radius:8px;padding:14px}
+.chart-box h4{font-size:13px;color:#333;text-align:center;margin-bottom:8px}
+.chart-wrap{position:relative;height:260px}
+.ana-box{background:#f8f9fa;border-radius:8px;padding:14px 18px;margin-bottom:12px;font-size:12.5px}
+.ana-box h4{color:#1a73e8;margin-bottom:8px;font-size:13px}
+.ana-box p{margin-bottom:6px;line-height:1.8}
+.ana-box ul{padding-left:18px}.ana-box li{margin-bottom:6px;line-height:1.8}
+.suggest-box{background:linear-gradient(135deg,#e8f5e9,#e3f2fd);border-radius:8px;padding:14px 18px;margin-bottom:12px;font-size:12.5px}
+.suggest-box h4{color:#1b5e20;margin-bottom:8px;font-size:13px}
+.suggest-box ul{padding-left:18px}.suggest-box li{margin-bottom:6px;line-height:1.8}
+.goal-table th{background:#00897b !important}
+.footer{text-align:center;margin-top:20px;padding-top:14px;border-top:2px solid #e0e0e0;font-size:11px;color:#999}
+.teacher-note{background:linear-gradient(135deg,#fff8e1,#fff3e0);border:1px solid #ffe0b2;border-radius:8px;padding:18px 22px;margin:16px 0 12px;font-size:13px}
+.teacher-note h4{color:#e65100;margin-bottom:8px;font-size:14px}
+.teacher-note p{color:#5d4037;line-height:1.8}
+.behavior-item{background:#fff;border-left:3px solid #1a73e8;padding:10px 14px;margin-bottom:10px;border-radius:0 6px 6px 0;font-size:12.5px;line-height:1.8}
+.behavior-item .b-label{font-weight:600;color:#1a73e8;margin-right:8px}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;width:100%;min-height:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+<h1>周天淞 · 期末成绩分析报告</h1>
+<div class="sub">四（3）班 · 2025-2026学年度四年级第二学期期末学业质量检测</div>
+</div>
+<div class="m-title"><span class="num">一</span>基本信息与成绩总览</div>
+<table class="info-table">
+<tr><td class="lbl">姓名</td><td>周天淞</td><td class="lbl">准考证号</td><td>27900440</td><td class="lbl">班级</td><td>四（3）班</td></tr>
+<tr><td class="lbl">考试</td><td colspan="5">2025-2026学年度四年级第二学期期末学业质量检测</td></tr>
+<tr><td class="lbl">各科满分</td><td colspan="5">语文、数学、英语各100分 · 综合100分（总分400分）</td></tr>
+</table>
+<div class="card-row">
+<div class="score-card c-blue"><div class="lbl">总分</div><div class="val">387.5</div><div class="sub">满分 400 分</div></div>
+<div class="score-card c-green"><div class="lbl">得分率</div><div class="val">96.9%</div><div class="sub">班级均分 313.0 分</div></div>
+<div class="score-card c-orange"><div class="lbl">班级最高分</div><div class="val">388.5</div><div class="sub">班级人数 27 人</div></div>
+</div>
+<div class="m-title"><span class="num">二</span>各科成绩明细</div>
+<table class="data-table"><thead><tr><th>科目</th><th>满分</th><th>得分</th><th>得分率</th><th>班级均分</th><th>班级最高分</th></tr></thead><tbody>
+<tr><td><strong>语文</strong></td><td>100</td><td>92.0</td><td class="good">92.0%</td><td>74.6</td><td>97.5</td></tr>
+<tr><td><strong>数学</strong></td><td>100</td><td>97.5</td><td class="good">97.5%</td><td>76.6</td><td>100.0</td></tr>
+<tr><td><strong>英语</strong></td><td>100</td><td>100.0</td><td class="good">100.0%</td><td>73.1</td><td>100.0</td></tr>
+<tr><td><strong>综合</strong></td><td>100</td><td>98.0</td><td class="good">98.0%</td><td>88.7</td><td>100.0</td></tr>
+<tr><td><strong>科学</strong></td><td>24</td><td>24.0</td><td class="good">100.0%</td><td>20.5</td><td>24.0</td></tr>
+<tr><td><strong>道德与法治</strong></td><td>20</td><td>20.0</td><td class="good">100.0%</td><td>18.7</td><td>20.0</td></tr>
+<tr><td><strong>体育</strong></td><td>10</td><td>10.0</td><td class="good">100.0%</td><td>7.7</td><td>10.0</td></tr>
+<tr><td><strong>音乐</strong></td><td>5</td><td>5.0</td><td class="good">100.0%</td><td>4.0</td><td>5.0</td></tr>
+<tr><td><strong>综合实践</strong></td><td>10</td><td>10.0</td><td class="good">100.0%</td><td>9.0</td><td>10.0</td></tr>
+<tr><td><strong>劳动</strong></td><td>10</td><td>8.0</td><td class="mid">80.0%</td><td>8.4</td><td>10.0</td></tr>
+<tr><td><strong>美术</strong></td><td>5</td><td>5.0</td><td class="good">100.0%</td><td>4.9</td><td>5.0</td></tr>
+<tr><td><strong>信息技术</strong></td><td>16</td><td>16.0</td><td class="good">100.0%</td><td>15.5</td><td>16.0</td></tr>
+</tbody></table>
+<div class="m-title"><span class="num">三</span>成绩可视化分析</div>
+<div class="chart-row"><div class="chart-box"><h4>各科得分率雷达图</h4><div class="chart-wrap"><canvas id="radarChart"></canvas></div></div><div class="chart-box"><h4>主科成绩与班级对比</h4><div class="chart-wrap"><canvas id="barChart"></canvas></div></div></div>
+<div class="ana-box"><h4>📊 学科强弱分析</h4>
+<p><span class="tag tag-green">优势学科</span> 语文(92.0%)、数学(97.5%)、英语(100.0%)、科学(100.0%)、道德与法治(100.0%)，表现优秀，继续保持。</p>
+</div>
+<div class="m-title"><span class="num">四</span>学习行为与态度评估</div>
+<div class="ana-box">
+<div class="behavior-item"><span class="b-label">📝 课堂表现</span>课堂参与度很高，回答问题准确率高，能带动周围同学的学习积极性。</div>
+<div class="behavior-item"><span class="b-label">📖 作业完成</span>平时作业完成度很高，态度端正，能做到举一反三，作业错误率极低。</div>
+<div class="behavior-item"><span class="b-label">📅 考前复习</span>考前复习有条不紊，能根据自身薄弱点进行针对性强化，知识体系整理清晰。</div>
+<div class="behavior-item"><span class="b-label">⏱️ 考试心态</span>考试心态稳定，时间分配合理，能沉着应对各类题型，发挥稳定。</div>
+<div class="behavior-item"><span class="b-label">📈 阶段性趋势</span>本学期学习成绩稳居班级前列，各科发展均衡，整体呈稳步上升趋势，学习状态良好。</div>
+</div>
+<div class="m-title"><span class="num">五</span>个性化改进建议与下阶段目标</div>
+<h3 style="font-size:14px;color:#333;margin:12px 0 8px">🎯 暑期/下月重点行动</h3>
+<table class="data-table"><thead><tr><th>优先级</th><th>薄弱板块</th><th>具体行动</th><th>频次/时长</th></tr></thead><tbody>
+<tr><td><strong>★☆☆</strong></td><td>综合提升</td><td style="text-align:left">拓展学习深度和广度，挑战综合性题目和竞赛类内容，预习五年级重点知识</td><td>每天30分钟</td></tr>
+</tbody></table>
+<h3 style="font-size:14px;color:#333;margin:16px 0 8px">🔧 习惯养成建议</h3>
+<div class="suggest-box"><ul><li>建立 <strong>"审题圈画关键词"</strong> 的习惯，平时练习即刻意训练，每道题先圈出条件和问题再作答。</li><li>建立 <strong>"错题本"</strong>（纸质或电子均可），记录每道错题的错因和正确解法，每周日回顾本周所有错题。</li><li>考试时执行 <strong>"先易后难，每道选择题不超过3分钟"</strong> 的时间策略，确保基础分不丢。</li><li>暑期制定每日学习计划表：上午1小时主科复习（轮换语数英）+ 下午40分钟综合学科 + 晚间30分钟课外阅读。</li></ul></div>
+<h3 style="font-size:14px;color:#333;margin:16px 0 8px">🏁 下期目标（五年级上学期期中）</h3>
+<table class="data-table goal-table"><thead><tr><th>科目</th><th>当前得分率</th><th>目标得分率</th><th>需提升</th></tr></thead><tbody>
+<tr><td><strong>语文</strong></td><td>92.0%</td><td>97.0%</td><td>↑5.0%</td></tr>
+<tr><td><strong>数学</strong></td><td>97.5%</td><td>97.5%</td><td>保持</td></tr>
+<tr><td><strong>英语</strong></td><td>100.0%</td><td>100.0%</td><td>保持</td></tr>
+<tr style="background:#e8f5e9"><td><strong>总分目标</strong></td><td>387.5分</td><td>387.5分</td><td>↑0.0分</td></tr>
+</tbody></table>
+<h3 style="font-size:14px;color:#333;margin:16px 0 8px">💬 教师寄语</h3><div class="teacher-note"><h4>致 周天淞 同学：</h4><p>周天淞同学，本学期你的表现令人欣喜，展现了出色的学习能力和持之以恒的态度。希望你在五年级继续保持这份优秀，在学有余力的情况下挑战更高难度的内容，成为更全面的学习者。老师为你感到骄傲，加油！</p></div>
+<div class="footer">报告生成日期：2026年6月28日　|　数据来源：智学网期末学业质量检测　|　四（3）班　|　周天淞</div></div>
+<script>var STUDENT={"seq": 2, "name": "周天淞", "exam_id": "27900440", "语文": {"score": 92.0, "full": 100, "rate": 92.0, "valid": true}, "数学": {"score": 97.5, "full": 100, "rate": 97.5, "valid": true}, "英语": {"score": 100.0, "full": 100, "rate": 100.0, "valid": true}, "综合": {"score": 98.0, "full": 100, "rate": 98.0, "valid": true}, "体育": {"score": 10.0, "full": 10, "rate": 100.0, "valid": true}, "音乐": {"score": 5.0, "full": 5, "rate": 100.0, "valid": true}, "综合实践": {"score": 10.0, "full": 10, "rate": 100.0, "valid": true}, "劳动": {"score": 8.0, "full": 10, "rate": 80.0, "valid": true}, "科学": {"score": 24.0, "full": 24, "rate": 100.0, "valid": true}, "道德与法治": {"score": 20.0, "full": 20, "rate": 100.0, "valid": true}, "美术": {"score": 5.0, "full": 5, "rate": 100.0, "valid": true}, "信息技术": {"score": 16.0, "full": 16, "rate": 100.0, "valid": true}, "总分": {"score": 387.5, "full": 400, "rate": 96.9, "valid": true}, "rates": {"语文": 92.0, "数学": 97.5, "英语": 100.0, "科学": 100.0, "道德与法治": 100.0, "体育": 100.0, "音乐": 100.0, "综合实践": 100.0, "劳动": 80.0, "美术": 100.0, "信息技术": 100.0}};var STATS={"语文": {"avg": 74.6, "max": 97.5, "min": 4.0, "full": 100}, "数学": {"avg": 76.6, "max": 100.0, "min": 25.0, "full": 100}, "英语": {"avg": 73.1, "max": 100.0, "min": 22.0, "full": 100}, "科学": {"avg": 20.5, "max": 24.0, "min": 4.0, "full": 24}, "道德与法治": {"avg": 18.7, "max": 20.0, "min": 4.0, "full": 20}, "体育": {"avg": 7.7, "max": 10.0, "min": 0.0, "full": 10}, "音乐": {"avg": 4.0, "max": 5.0, "min": 1.0, "full": 5}, "综合实践": {"avg": 9.0, "max": 10.0, "min": 4.0, "full": 10}, "劳动": {"avg": 8.4, "max": 10.0, "min": 2.0, "full": 10}, "美术": {"avg": 4.9, "max": 5.0, "min": 4.0, "full": 5}, "信息技术": {"avg": 15.5, "max": 16.0, "min": 6.0, "full": 16}, "综合": {"avg": 88.7, "max": 100.0, "min": 33.0, "full": 100}, "总分": {"avg": 313.0, "max": 388.5, "min": 101.0, "full": 400}};
+(function(){var keys=["\u8bed\u6587", "\u6570\u5b66", "\u82f1\u8bed", "\u79d1\u5b66", "\u9053\u5fb7\u4e0e\u6cd5\u6cbb", "\u4f53\u80b2", "\u97f3\u4e50", "\u7efc\u5408\u5b9e\u8df5", "\u52b3\u52a8", "\u7f8e\u672f", "\u4fe1\u606f\u6280\u672f"];var labels=["\u8bed\u6587", "\u6570\u5b66", "\u82f1\u8bed", "\u79d1\u5b66", "\u9053\u6cd5", "\u4f53\u80b2", "\u97f3\u4e50", "\u5b9e\u8df5", "\u52b3\u52a8", "\u7f8e\u672f", "\u4fe1\u606f"];var rates=keys.map(function(k){return STUDENT.rates[k]!==undefined?STUDENT.rates[k]:0;});
+var rc=document.getElementById("radarChart");if(rc){new Chart(rc,{type:"radar",data:{labels:labels,datasets:[{label:"得分率(%)",data:rates,backgroundColor:"rgba(26,115,232,0.12)",borderColor:"rgb(26,115,232)",borderWidth:2,pointBackgroundColor:"rgb(26,115,232)",pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{stepSize:20,font:{size:9},color:"#999",backdropColor:"transparent"},grid:{color:"#e0e0e0"},angleLines:{color:"#e0e0e0"},pointLabels:{font:{size:10},color:"#333"}}}}});}
+var bc=document.getElementById("barChart");if(bc){var ms=["语文","数学","英语","综合"];var sc=ms.map(function(k){return STUDENT[k]&&STUDENT[k].valid?STUDENT[k].score:0;});var av=ms.map(function(k){return STATS[k]?STATS[k].avg:0;});var mx=ms.map(function(k){return STATS[k]?STATS[k].max:0;});new Chart(bc,{type:"bar",data:{labels:ms,datasets:[{label:"个人得分",data:sc,backgroundColor:"rgba(26,115,232,0.85)",borderRadius:4},{label:"班级均分",data:av,backgroundColor:"rgba(255,152,0,0.7)",borderRadius:4},{label:"班级最高",data:mx,backgroundColor:"rgba(76,175,80,0.5)",borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{font:{size:10},boxWidth:12}}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{beginAtZero:true,max:105,ticks:{font:{size:10}},grid:{color:"#e0e0e0"}}}}});}})();</script></body></html>
